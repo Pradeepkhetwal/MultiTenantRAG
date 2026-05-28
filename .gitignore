@@ -1,0 +1,48 @@
+```gitignore
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+build/
+
+# Environment variables
+.env
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Uploads
+uploads/
+
+# TypeScript
+*.tsbuildinfo
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# VS Code
+.vscode/
+
+# Coverage
+coverage/
+
+# Docker
+postgres_data/
+
+# Temporary files
+tmp/
+temp/
+
+# DBeaver
+.dbeaver/
+
+# Mac/Linux hidden files
+*.swp
+*.swo
+```
