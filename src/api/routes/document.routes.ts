@@ -8,6 +8,7 @@ import { chunkText } from "../../rags/chunker.js";
 import { generateEmbedding } from "../../rags/embedding.js";
 import { pool } from "../../config/db.js";
 import { v4 as uuidv4 } from "uuid";
+import { authenticateToken } from "../../middleware/auth.middleware.js";
 
 const router = Router();
 
@@ -16,7 +17,7 @@ const upload = multer({
 });
 
 router.post(
-  "/:tenantId/documents",
+  "/:tenantId/documents",  authenticateToken,
   upload.single("file"),
   async (req, res) => {
     try {
@@ -88,5 +89,77 @@ router.post(
     }
   }
 );
+
+
+router.get("/:tenantId/documents",  authenticateToken, async (req, res) => {
+  try {
+    const { tenantId } = req.params;
+
+    const result = await pool.query(
+      `
+      SELECT *
+      FROM documents
+      WHERE tenant_id = $1
+      `,
+      [tenantId]
+    );
+
+    res.json(result.rows);
+  } catch (error) {
+    console.error(error);
+
+    res.status(500).json({
+      error: "Failed to fetch documents",
+    });
+  }
+});
+
+
+router.delete(
+  "/:tenantId/documents/:documentId",
+  authenticateToken,
+  async (req, res) => {
+    try {
+      const { tenantId, documentId } = req.params;
+
+      await pool.query(
+        `
+        DELETE FROM document_chunks
+        WHERE tenant_id = $1
+        AND document_id = $2
+        `,
+        [tenantId, documentId]
+      );
+
+      const result = await pool.query(
+        `
+        DELETE FROM documents
+        WHERE tenant_id = $1
+        AND id = $2
+        RETURNING *
+        `,
+        [tenantId, documentId]
+      );
+
+      if (result.rows.length === 0) {
+        return res.status(404).json({
+          error: "Document not found",
+        });
+      }
+
+      res.json({
+        message: "Document deleted successfully",
+      });
+    } catch (error) {
+      console.error(error);
+
+      res.status(500).json({
+        error: "Failed to delete document",
+      });
+    }
+  }
+);
+
+
 
 export default router;

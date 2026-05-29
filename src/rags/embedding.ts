@@ -1,17 +1,11 @@
-import axios from "axios";
+import { pipeline } from "@xenova/transformers";
 
-export async function generateEmbedding(text: string) {
-  const response = await axios.post(
-    "https://api-inference.huggingface.co/pipeline/feature-extraction/sentence-transformers/all-MiniLM-L6-v2",
-    {
-      inputs: text,
-    },
-    {
-      headers: {
-        Authorization: `Bearer ${process.env.HF_API_KEY}`,
-      },
-    }
-  );
+let embedder: any;
 
-  return response.data;
+export async function generateEmbedding(text: string): Promise<number[]> {
+  if (!embedder) {
+    embedder = await pipeline("feature-extraction", "Xenova/all-MiniLM-L6-v2");
+  }
+  const output = await embedder(text, { pooling: "mean", normalize: true });
+  return Array.from(output.data) as number[];
 }
